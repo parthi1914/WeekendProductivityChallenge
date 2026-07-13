@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekend Productivity Challenge: ProductivityPilot</title>
+<style>
+  :root { --ink:#1a1a1a; --mut:#5a636b; --line:#e3e6e8; --accent:#D05C17; --bedrock:#3334B9; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); line-height: 1.65;
+         max-width: 820px; margin: 0 auto; padding: 48px 28px 80px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  p { margin: 12px 0; }
+  em { color: var(--mut); }
+  code { background: #f4f5f6; padding: 1px 6px; border-radius: 4px; font-size: 90%;
+         font-family: Consolas, "Courier New", monospace; }
+  pre { background: #f4f5f6; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: #fafbfb; }
+  ul { margin: 12px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  blockquote { border-left: 4px solid var(--accent); background: #fdf6f1; margin: 16px 0;
+               padding: 10px 16px; color: var(--mut); border-radius: 0 6px 6px 0; }
+  blockquote ol { margin: 6px 0; }
+  a { color: var(--bedrock); }
+  .tags { color: var(--mut); font-size: 14px; margin: 0 0 8px; }
+  .hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+  .diagram { text-align: center; margin: 20px 0; }
+  .diagram svg { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .placeholder { border: 2px dashed var(--line); border-radius: 8px; padding: 28px; text-align: center;
+                 color: var(--mut); background: #fbfbfc; margin: 14px 0; }
+  @media print { body { padding: 0 12px; } h2 { break-after: avoid; } pre, table, .diagram { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>Weekend Productivity Challenge: Building ProductivityPilot, An AI Work Assistant Powered by Amazon Bedrock</h1>
+<p class="tags">Tags: #productivity &nbsp; #amazon-bedrock &nbsp; #serverless</p>
+<hr class="hr">
+
+<h2>At a Glance</h2>
+<table>
+  <tr><th>What it is</th><td>A personal AI work assistant that turns messy input into a clear next action</td></tr>
+  <tr><th>Who it's for</th><td>Anyone juggling tasks, notes, and messages who wants less decision fatigue</td></tr>
+  <tr><th>AI model</th><td>Amazon Bedrock — Nova Lite (Converse API)</td></tr>
+  <tr><th>AWS services</th><td>Amplify Hosting · Lambda (Function URL) · Amazon Bedrock · IAM</td></tr>
+  <tr><th>Cost</th><td>Runs entirely within the AWS Free Tier</td></tr>
+  <tr><th>Live demo</th><td><a href="https://main.d1355ggiz262g0.amplifyapp.com/">https://main.d1355ggiz262g0.amplifyapp.com/</a></td></tr>
+</table>
+
+<p>Let's be honest: most days don't fall apart because we're lazy. They fall apart because of one small, exhausting question we ask ourselves a hundred times a day — <em>"What should I actually do right now?"</em> Your tasks are in one place, your meeting notes in another, and that half-read message from your manager is still sitting there judging you. By mid-afternoon, all that deciding has quietly eaten your focus.</p>
+
+<p>For the AWS Builder Space Weekend Challenge, I built a tool to kill that friction. Meet <strong>ProductivityPilot</strong> — a personal AI work assistant that takes the messy text already in your head (tasks, notes, a message) and hands back something you can act on <em>immediately</em>: a ranked to-do list, a day plan, a meeting summary, or a ready-to-send reply.</p>
+
+<p>Here's the problem, the architecture, and how I shipped it in a weekend on a fully serverless AWS stack.</p>
+
+<h2>The Problem &amp; The Solution</h2>
+<p>Generic AI chatbots put all the thinking back on you — you craft the prompt, interpret the wall of text, and reformat the result yourself. ProductivityPilot flips that with a <strong>tool-first</strong> approach. You pick the job, paste your raw text, and hit <strong>Run</strong>. That's it.</p>
+<p>Under the hood it's six focused tools, each tuned for one everyday productivity pain point:</p>
+<table>
+  <tr><th>Tool</th><th>You paste…</th><th>You get back…</th></tr>
+  <tr><td><strong>Prioritize</strong></td><td>A messy task list</td><td>Tasks ranked High / Medium / Low, each with a reason and time estimate</td></tr>
+  <tr><td><strong>Break down</strong></td><td>A big goal or project</td><td>6–9 ordered steps and the single first thing to do</td></tr>
+  <tr><td><strong>Plan my day</strong></td><td>Your list of tasks</td><td>A time-blocked 9-to-5 schedule that front-loads deep work</td></tr>
+  <tr><td><strong>Summarize meeting</strong></td><td>Raw meeting notes</td><td>Executive summary, action items, risks, and decisions</td></tr>
+  <tr><td><strong>Draft a reply</strong></td><td>A message you received</td><td>Three ready-to-send options (Warm / Direct / Brief)</td></tr>
+  <tr><td><strong>Insights</strong></td><td>Your full workload</td><td>Blockers, duplicated effort, and things safe to postpone</td></tr>
+</table>
+<p>Every result drops into a <strong>History</strong> log, can be starred into <strong>Favorites</strong>, and any schedule can spin off <strong>Reminders</strong> that ping you before a task starts — so the plan actually turns into action.</p>
+
+<h2>See It Working</h2>
+<blockquote>
+  <strong>Insert screenshots here before publishing.</strong> Recommended captures:
+  <ol>
+    <li>The <strong>Prioritize</strong> tool with a pasted task list and the ranked result cards.</li>
+    <li>The <strong>Plan my day</strong> time-blocked schedule.</li>
+    <li>(Optional) A short GIF of typing input and clicking <strong>Run</strong>.</li>
+  </ol>
+</blockquote>
+<p>The screenshot below shows the <strong>Prioritize</strong> tool converting a raw, unordered list into ranked tasks — each with a priority pill, a one-line rationale, and a time estimate. That's the whole "messy input to clear next action" idea in a single view.</p>
+<div class="placeholder">Screenshot placeholder — replace with an image of the running app.</div>
+
+<h2>System Architecture</h2>
+<p>I only had a weekend, so I needed a stack that deployed instantly, scaled to zero, and cost essentially nothing. I went fully serverless to wipe out infrastructure overhead entirely.</p>
+
+<div class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#232F3E"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#3334B9"/></marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#D05C17"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="560" fill="#FFFFFF"/>
+  <text x="500" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#232F3E">ProductivityPilot — AWS Serverless Architecture</text>
+  <rect x="240" y="80" width="720" height="400" rx="10" fill="none" stroke="#232F3E" stroke-width="2"/>
+  <text x="262" y="106" font-size="14" font-weight="600" fill="#232F3E">AWS Cloud — Region: us-east-1</text>
+  <rect x="60" y="230" width="110" height="90" rx="10" fill="#232F3E"/>
+  <text x="115" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">User</text>
+  <text x="115" y="290" text-anchor="middle" font-size="11" fill="#D5DBDB">Web Browser</text>
+  <rect x="290" y="220" width="150" height="110" rx="10" fill="#D05C17"/>
+  <text x="365" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">AWS Amplify</text>
+  <text x="365" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Hosting</text>
+  <text x="365" y="292" text-anchor="middle" font-size="10" fill="#FCE3D3">React + Vite</text>
+  <text x="365" y="308" text-anchor="middle" font-size="10" fill="#FCE3D3">Global CDN · HTTPS</text>
+  <rect x="530" y="220" width="150" height="110" rx="10" fill="#D05C17"/>
+  <text x="605" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">AWS Lambda</text>
+  <text x="605" y="270" text-anchor="middle" font-size="10" fill="#FCE3D3">Function URL</text>
+  <text x="605" y="286" text-anchor="middle" font-size="10" fill="#FCE3D3">Python 3.12</text>
+  <text x="605" y="308" text-anchor="middle" font-size="10" fill="#FCE3D3">Routes 6 AI actions</text>
+  <rect x="770" y="220" width="160" height="110" rx="10" fill="#3334B9"/>
+  <text x="850" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Amazon Bedrock</text>
+  <text x="850" y="272" text-anchor="middle" font-size="11" fill="#D6DBF7">Nova Lite</text>
+  <text x="850" y="290" text-anchor="middle" font-size="10" fill="#D6DBF7">Converse API</text>
+  <text x="850" y="308" text-anchor="middle" font-size="10" fill="#D6DBF7">Generative AI engine</text>
+  <rect x="530" y="390" width="150" height="72" rx="10" fill="#C7131F"/>
+  <text x="605" y="418" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">AWS IAM Role</text>
+  <text x="605" y="436" text-anchor="middle" font-size="10" fill="#F7D5D7">bedrock:InvokeModel</text>
+  <text x="605" y="450" text-anchor="middle" font-size="10" fill="#F7D5D7">(least privilege)</text>
+  <rect x="762" y="386" width="168" height="80" rx="8" fill="#F2F3F3" stroke="#879196" stroke-dasharray="4 3"/>
+  <text x="846" y="412" text-anchor="middle" font-size="10" fill="#232F3E">Infrastructure-as-Code:</text>
+  <text x="846" y="428" text-anchor="middle" font-size="10" fill="#232F3E">single AWS SAM</text>
+  <text x="846" y="444" text-anchor="middle" font-size="10" fill="#232F3E">template.yaml</text>
+  <text x="846" y="458" text-anchor="middle" font-size="10" fill="#232F3E">(one-command deploy)</text>
+  <line x1="170" y1="265" x2="288" y2="265" stroke="#232F3E" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="228" y="256" text-anchor="middle" font-size="10" fill="#232F3E">1. HTTPS GET</text>
+  <line x1="440" y1="258" x2="528" y2="258" stroke="#D05C17" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="484" y="249" text-anchor="middle" font-size="9" fill="#D05C17">2. POST action,text</text>
+  <line x1="680" y1="258" x2="768" y2="258" stroke="#3334B9" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="724" y="249" text-anchor="middle" font-size="9" fill="#3334B9">3. Converse API</text>
+  <line x1="768" y1="300" x2="682" y2="300" stroke="#3334B9" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrowBlue)"/>
+  <text x="724" y="318" text-anchor="middle" font-size="9" fill="#3334B9">4. JSON</text>
+  <line x1="528" y1="300" x2="442" y2="300" stroke="#D05C17" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrowOrange)"/>
+  <text x="484" y="318" text-anchor="middle" font-size="9" fill="#D05C17">5. result</text>
+  <line x1="605" y1="390" x2="605" y2="332" stroke="#C7131F" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+  <text x="612" y="366" font-size="9" fill="#C7131F">assumed by</text>
+  <text x="500" y="520" text-anchor="middle" font-size="11" fill="#687078">Fully serverless · Runs within the AWS Free Tier · Built for the AWS Weekend Productivity Challenge</text>
+</svg>
+</div>
+
+<h3>AWS Services &amp; Roles Used</h3>
+<ul>
+  <li><strong>AWS Amplify Hosting</strong> — hosts the static React frontend on a global CDN over HTTPS. Deploying was as simple as building the app and shipping the <code>dist</code> folder.</li>
+  <li><strong>AWS Lambda + Function URL</strong> — handles all the API logic. Using a Function URL instead of putting API Gateway in front kept the HTTPS setup simple, fast, and 100% serverless.</li>
+  <li><strong>Amazon Bedrock (Nova Lite)</strong> — the AI engine. I picked Nova Lite for its fast, genuinely cheap text generation, which is perfect for short, interactive requests.</li>
+  <li><strong>AWS IAM</strong> — a least-privilege execution role that grants the Lambda exactly one permission: <code>bedrock:InvokeModel</code>. Nothing more.</li>
+</ul>
+<p>The whole backend is defined as infrastructure-as-code in a single <strong>AWS SAM</strong> <code>template.yaml</code>, so the entire stack deploys with one command (<code>sam deploy</code>).</p>
+
+<h2>Code &amp; Solution Walkthrough</h2>
+<p>Building against the clock forces sharp decisions. Here are the three that mattered most.</p>
+<h3>1. One Lambda, six tools, zero dependencies</h3>
+<p>Instead of a function per feature, I used a single Python Lambda that routes on an <code>action</code> field. Each tool is just an entry in a dictionary of system prompts. Because the function only needs <code>boto3</code> (already baked into the Lambda runtime), it has <strong>no third-party dependencies</strong> — no build step, no packaging, faster cold starts.</p>
+<h3>2. Prompt engineering instead of parsing code</h3>
+<p>Every system prompt forces the model to return <strong>only strict JSON</strong> in a defined shape — no prose, no markdown. That single constraint let the frontend render results deterministically and deleted an entire category of brittle text-parsing logic. A tiny tolerant parser strips any stray code-fences, so the pipeline shrugs off minor model quirks.</p>
+<h3>3. A tool-first UI, not a chat window</h3>
+<p>The React frontend deliberately skips the chat-sidebar pattern. You open the app, pick a tool, paste, and click <strong>Run</strong>. The result appears as cards, a ranked list, or a schedule — optimized for <em>doing</em>, not <em>chatting</em>.</p>
+<h3>The bug that only showed up in the browser</h3>
+<p>My favorite lesson came from a bug that worked perfectly in <code>curl</code> but died in the browser with a vague "Failed to fetch." The culprit: the response carried <strong>two</strong> <code>Access-Control-Allow-Origin</code> headers — one from the Lambda Function URL's CORS config and one I'd hard-coded in the function. Browsers reject duplicate CORS headers outright. The fix was to let the Function URL be the single owner of CORS and strip the headers from my code. Lesson learned: when it works in curl but not the browser, go read the CORS headers.</p>
+
+<h2>What I Learned</h2>
+<ul>
+  <li><strong>Serverless can be smaller than you think.</strong> A Lambda Function URL made API Gateway unnecessary for a single-endpoint app, and dropping it simplified everything.</li>
+  <li><strong>Prompts can replace code.</strong> Forcing structured JSON output turned the AI into a reliable API and killed my parsing logic.</li>
+  <li><strong>Ruthless scoping is a weekend superpower.</strong> Skipping accounts, databases, and calendar integrations let me ship a polished, working tool before the deadline — and the clean codebase is easy to extend later.</li>
+  <li><strong>Read the headers.</strong> The CORS episode taught me more about browser cross-origin rules than any doc ever did.</li>
+</ul>
+
+<h2>What's Next</h2>
+<p>The current scope is intentionally lean. A few clear upgrades would take it to a multi-user product:</p>
+<ul>
+  <li><strong>Amazon DynamoDB</strong> to persist History, Favorites, and Reminders server-side and sync across devices.</li>
+  <li><strong>Amazon Cognito</strong> for user accounts and secure, per-user data.</li>
+  <li><strong>Amazon EventBridge Scheduler + Amazon SNS</strong> to deliver reminders even when the browser is closed.</li>
+  <li><strong>Amazon API Gateway</strong> in front of the Lambda if usage plans or throttling become necessary.</li>
+</ul>
+
+<h2>Submission Links &amp; Demo</h2>
+<p>The project is fully deployed and running on the AWS Free Tier.</p>
+<ul>
+  <li><strong>Live Demo:</strong> <a href="https://main.d1355ggiz262g0.amplifyapp.com/">https://main.d1355ggiz262g0.amplifyapp.com/</a></li>
+  <li><strong>Architecture diagram:</strong> <code>architecture.svg</code> / <code>architecture.drawio</code> (in the project repo)</li>
+</ul>
+<p>Built for the AWS Builder Space July Weekend Productivity Challenge.</p>
+
+</body>
+</html>

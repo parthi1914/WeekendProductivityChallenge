@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#3334B9"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#D05C17"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1000" height="560" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="500" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#232F3E">ProductivityPilot — AWS Serverless Architecture</text>
+
+  <!-- AWS Cloud boundary -->
+  <rect x="240" y="80" width="720" height="400" rx="10" fill="none" stroke="#232F3E" stroke-width="2"/>
+  <text x="262" y="106" font-size="14" font-weight="600" fill="#232F3E">AWS Cloud — Region: us-east-1</text>
+
+  <!-- User -->
+  <g>
+    <rect x="60" y="230" width="110" height="90" rx="10" fill="#232F3E"/>
+    <text x="115" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">User</text>
+    <text x="115" y="290" text-anchor="middle" font-size="11" fill="#D5DBDB">Web Browser</text>
+  </g>
+
+  <!-- Amplify -->
+  <g>
+    <rect x="290" y="220" width="150" height="110" rx="10" fill="#D05C17"/>
+    <text x="365" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">AWS Amplify</text>
+    <text x="365" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Hosting</text>
+    <text x="365" y="292" text-anchor="middle" font-size="10" fill="#FCE3D3">React + Vite</text>
+    <text x="365" y="308" text-anchor="middle" font-size="10" fill="#FCE3D3">Global CDN · HTTPS</text>
+  </g>
+
+  <!-- Lambda -->
+  <g>
+    <rect x="530" y="220" width="150" height="110" rx="10" fill="#D05C17"/>
+    <text x="605" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">AWS Lambda</text>
+    <text x="605" y="270" text-anchor="middle" font-size="10" fill="#FCE3D3">Function URL</text>
+    <text x="605" y="286" text-anchor="middle" font-size="10" fill="#FCE3D3">Python 3.12</text>
+    <text x="605" y="308" text-anchor="middle" font-size="10" fill="#FCE3D3">Routes 6 AI actions</text>
+  </g>
+
+  <!-- Bedrock -->
+  <g>
+    <rect x="770" y="220" width="160" height="110" rx="10" fill="#3334B9"/>
+    <text x="850" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Amazon Bedrock</text>
+    <text x="850" y="272" text-anchor="middle" font-size="11" fill="#D6DBF7">Nova Lite</text>
+    <text x="850" y="290" text-anchor="middle" font-size="10" fill="#D6DBF7">Converse API</text>
+    <text x="850" y="308" text-anchor="middle" font-size="10" fill="#D6DBF7">Generative AI engine</text>
+  </g>
+
+  <!-- IAM -->
+  <g>
+    <rect x="530" y="390" width="150" height="72" rx="10" fill="#C7131F"/>
+    <text x="605" y="418" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">AWS IAM Role</text>
+    <text x="605" y="436" text-anchor="middle" font-size="10" fill="#F7D5D7">bedrock:InvokeModel</text>
+    <text x="605" y="450" text-anchor="middle" font-size="10" fill="#F7D5D7">(least privilege)</text>
+  </g>
+
+  <!-- SAM note -->
+  <g>
+    <rect x="762" y="386" width="168" height="80" rx="8" fill="#F2F3F3" stroke="#879196" stroke-dasharray="4 3"/>
+    <text x="846" y="412" text-anchor="middle" font-size="10" fill="#232F3E">Infrastructure-as-Code:</text>
+    <text x="846" y="428" text-anchor="middle" font-size="10" fill="#232F3E">single AWS SAM</text>
+    <text x="846" y="444" text-anchor="middle" font-size="10" fill="#232F3E">template.yaml</text>
+    <text x="846" y="458" text-anchor="middle" font-size="10" fill="#232F3E">(one-command deploy)</text>
+  </g>
+
+  <!-- Edges -->
+  <!-- User -> Amplify -->
+  <line x1="170" y1="265" x2="288" y2="265" stroke="#232F3E" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="228" y="256" text-anchor="middle" font-size="10" fill="#232F3E">1. HTTPS GET</text>
+
+  <!-- Amplify -> Lambda -->
+  <line x1="440" y1="258" x2="528" y2="258" stroke="#D05C17" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="484" y="249" text-anchor="middle" font-size="9" fill="#D05C17">2. POST action,text</text>
+
+  <!-- Lambda -> Bedrock -->
+  <line x1="680" y1="258" x2="768" y2="258" stroke="#3334B9" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="724" y="249" text-anchor="middle" font-size="9" fill="#3334B9">3. Converse API</text>
+
+  <!-- Bedrock -> Lambda (return) -->
+  <line x1="768" y1="300" x2="682" y2="300" stroke="#3334B9" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrowBlue)"/>
+  <text x="724" y="318" text-anchor="middle" font-size="9" fill="#3334B9">4. JSON</text>
+
+  <!-- Lambda -> Amplify (return) -->
+  <line x1="528" y1="300" x2="442" y2="300" stroke="#D05C17" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrowOrange)"/>
+  <text x="484" y="318" text-anchor="middle" font-size="9" fill="#D05C17">5. result</text>
+
+  <!-- IAM -> Lambda -->
+  <line x1="605" y1="390" x2="605" y2="332" stroke="#C7131F" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+  <text x="612" y="366" font-size="9" fill="#C7131F">assumed by</text>
+
+  <!-- Footer -->
+  <text x="500" y="520" text-anchor="middle" font-size="11" fill="#687078">Fully serverless · Runs within the AWS Free Tier · Built for the AWS Weekend Productivity Challenge</text>
+</svg>

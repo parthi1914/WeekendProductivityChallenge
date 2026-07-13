@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ProductivityPilot backend - Lambda + Function URL calling Amazon Bedrock (Nova Lite)
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: us.amazon.nova-lite-v1:0
+    Description: Bedrock model or inference-profile id to invoke.
+
+Globals:
+  Function:
+    Timeout: 60
+    MemorySize: 256
+    Runtime: python3.12
+
+Resources:
+  ProductivityPilotFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: productivity-pilot
+      CodeUri: backend/
+      Handler: lambda_function.lambda_handler
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+      # Public Function URL so the static frontend can call it directly.
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - "*"
+          AllowMethods:
+            - POST
+          AllowHeaders:
+            - content-type
+      Policies:
+        - Statement:
+            - Sid: InvokeBedrockNova
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource:
+                - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-lite-v1:0"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-lite-v1:0"
+                - !Sub "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0"
+
+Outputs:
+  FunctionUrl:
+    Description: Paste this into the frontend (Settings, or frontend/config.js)
+    Value: !GetAtt ProductivityPilotFunctionUrl.FunctionUrl
+  FunctionName:
+    Value: !Ref ProductivityPilotFunction

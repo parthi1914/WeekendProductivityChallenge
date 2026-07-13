@@ -1,0 +1,2 @@
+# boto3 and botocore are preinstalled in the AWS Lambda Python runtime.
+# No third-party dependencies are required for this function.
